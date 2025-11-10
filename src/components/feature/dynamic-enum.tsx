@@ -4,7 +4,7 @@ import {
 } from '@useparagon/connect';
 import { useMemo, useState } from 'react';
 
-import { ComboboxField } from '@/components/form/combobox-field';
+import { Combobox, Field, Option } from '@zendeskgarden/react-dropdowns';
 import { useFieldOptions } from '@/lib/hooks';
 
 type Props = {
@@ -17,35 +17,57 @@ type Props = {
 
 export function DynamicEnumField(props: Props) {
   const [search, setSearch] = useState('');
-  const { data: options, isFetching } = useFieldOptions({
+  const { data: options } = useFieldOptions({
     integration: props.integration,
     sourceType: props.field.sourceType as string,
     search: search || undefined,
   });
+
   const selectedOption = useMemo(
     () => options.data.find((option) => option.value === props.value),
     [options.data, props.value],
   );
 
+  const handleChange = (changes: {
+    type: string;
+    inputValue?: string;
+    selectionValue?: string | string[] | null;
+  }) => {
+    // Handle input value changes (for search)
+    if (changes.inputValue !== undefined) {
+      setSearch(changes.inputValue);
+    }
+
+    // Handle selection changes
+    if (changes.selectionValue !== undefined) {
+      const newValue = Array.isArray(changes.selectionValue)
+        ? changes.selectionValue[0]
+        : changes.selectionValue;
+      props.onChange(newValue);
+    }
+  };
+
   return (
-    <ComboboxField
-      id={props.field.id}
-      title={props.field.title}
-      required={props.required}
-      value={props.value ?? null}
-      placeholder={selectedOption?.label ?? 'Select an option...'}
-      onSelect={props.onChange}
-      isFetching={isFetching}
-      onDebouncedChange={setSearch}
-      allowClear
-    >
-      {options.data.map((option) => {
-        return (
-          <ComboboxField.Item key={option.value} value={option.value}>
+    <Field>
+      {props.field.title && (
+        <Field.Label htmlFor={props.field.id}>
+          {props.field.title}
+          {props.required && ' *'}
+        </Field.Label>
+      )}
+      <Combobox
+        inputValue={search}
+        selectionValue={props.value}
+        onChange={handleChange}
+        placeholder={selectedOption?.label || 'Select an option...'}
+        isEditable
+      >
+        {options.data.map((option) => (
+          <Option key={option.value} value={option.value} label={option.label}>
             {option.label}
-          </ComboboxField.Item>
-        );
-      })}
-    </ComboboxField>
+          </Option>
+        ))}
+      </Combobox>
+    </Field>
   );
 }

@@ -17,6 +17,7 @@
     "@tanstack/react-query": "^4.36.1",
     "@useparagon/connect": "2.1.2",
     "@zendeskgarden/react-buttons": "^9.12.1",
+    "@zendeskgarden/react-dropdowns": "^9.12.1",
     "@zendeskgarden/react-modals": "^9.12.1",
     "@zendeskgarden/react-notifications": "^9.12.1",
     "@zendeskgarden/react-tags": "^9.12.1",
