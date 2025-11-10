@@ -3,19 +3,17 @@ import { paragon } from '@useparagon/connect';
 import { useQuery } from '@tanstack/react-query';
 
 import { getAppConfig } from '@/lib/config';
-import { ThemeProvider } from '@/lib/themes/theme-provider';
+import { ThemeProvider, DEFAULT_THEME } from '@zendeskgarden/react-theming';
 import { IntegrationList } from '@/components/feature/integration/integration-list';
 import { IntegrationCard } from '@/components/feature/integration/integration-card';
 import { ErrorCard } from '@/components/ui/error-card';
 
 export function App() {
   return (
-    <ThemeProvider defaultTheme="dark">
-      <div>
+    <ThemeProvider theme={DEFAULT_THEME}>
+      <div className="container mx-auto py-4 px-8">
         <Header />
-        <div className="container mx-auto py-4 px-8">
-          <AuthenticatedApp />
-        </div>
+        <AuthenticatedApp />
       </div>
     </ThemeProvider>
   );
@@ -49,14 +47,9 @@ function AuthenticatedApp() {
 
   if (isLoading) {
     return (
-      <div>
-        <h2 className="text-xl font-medium mb-4">Integrations</h2>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-          <IntegrationCard.Skeleton />
-          <IntegrationCard.Skeleton />
-          <IntegrationCard.Skeleton />
-          <IntegrationCard.Skeleton />
-        </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+        <IntegrationCard.Skeleton />
+        <IntegrationCard.Skeleton />
       </div>
     );
   }
