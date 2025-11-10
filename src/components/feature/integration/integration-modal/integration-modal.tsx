@@ -8,22 +8,15 @@ import {
 import { AlertTriangleIcon } from 'lucide-react';
 
 import { useIntegrationConfig } from '@/lib/hooks';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Modal } from '@zendeskgarden/react-modals';
 import { TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tabs } from '@/components/ui/tabs';
 import { IntegrationInstallFlowForm } from '@/components/feature/integration/integration-install-flow-form';
 
-import { ActionButton } from './components/action-button';
+import { Button } from '@zendeskgarden/react-buttons';
 import { WorkflowSection } from './components/workflows';
 import { IntegrationSettingsSection } from './components/integration-settings';
 import { ErrorMessage } from '../error-message';
-import { Button } from '@/components/ui/button';
 
 const globalInstallationErrors = new Set<InstallFlowError['name']>([
   'OAuthBlockedError',
@@ -39,7 +32,7 @@ type Props = {
   name: string;
   icon: string;
   status: CredentialStatus | undefined;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 };
 
 export function IntegrationModal(props: Props) {
@@ -129,39 +122,12 @@ export function IntegrationModal(props: Props) {
   }
 
   return (
-    <Dialog onOpenChange={props.onOpenChange} open>
-      <DialogContent className="w-[90dvw] max-w-[800px] min-h-[500px] max-h-[90dvh]">
-        <DialogHeader>
-          <div className="flex gap-2 justify-between items-center">
-            <div className="flex gap-4 items-center">
-              <img src={props.icon} width={45} />
-              <div className="flex flex-col items-start gap-1">
-                <DialogTitle>{props.name}</DialogTitle>
-                <DialogDescription className="text-left">
-                  {integrationConfig.shortDescription}
-                </DialogDescription>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <ActionButton
-                status={props.status}
-                isInstalling={isInstalling}
-                onDisconnect={doDisable}
-                onConnect={doEnable}
-              />
-              {isInstalling && (
-                <Button
-                  className="cursor-pointer"
-                  size="sm"
-                  variant="link"
-                  onClick={doCancel}
-                >
-                  Cancel
-                </Button>
-              )}
-            </div>
-          </div>
-        </DialogHeader>
+    <Modal onClose={props.onClose}>
+      <Modal.Header>Sync content from {props.name}</Modal.Header>
+      <Modal.Body>
+        {/* <img src={props.icon} width={45} /> */}
+        {integrationConfig.shortDescription}
+
         <div className="pt-6 px-1 overflow-y-auto max-h-[70dvh]">
           {showGlobalInstallationError && (
             <div className="text-sm bg-destructive/10 p-2 rounded-md border border-destructive/20 text-destructive mb-6 flex gap-2 items-center">
@@ -231,7 +197,36 @@ export function IntegrationModal(props: Props) {
             </Tabs>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal.Body>
+      <Modal.Footer>
+        {isInstalling && (
+          <Modal.FooterItem>
+            <Button isBasic onClick={props.onClose}>
+              Cancel
+            </Button>
+          </Modal.FooterItem>
+        )}
+
+        <Modal.FooterItem>
+          <Button
+            isPrimary
+            isDanger={props.status === CredentialStatus.VALID}
+            onClick={
+              props.status === CredentialStatus.VALID ? doDisable : doEnable
+            }
+            disabled={isInstalling}
+          >
+            {isInstalling
+              ? 'Installing...'
+              : props.status === CredentialStatus.VALID
+                ? 'Disconnect'
+                : props.status === CredentialStatus.INVALID
+                  ? 'Reconnect'
+                  : 'Connect'}
+          </Button>
+        </Modal.FooterItem>
+      </Modal.Footer>
+      <Modal.Close aria-label="Close modal" />
+    </Modal>
   );
 }

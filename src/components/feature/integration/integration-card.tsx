@@ -32,7 +32,7 @@ export function IntegrationCard(props: Props) {
       </div>
       {isModalOpen && (
         <IntegrationModal
-          onOpenChange={setIsModalOpen}
+          onClose={() => setIsModalOpen(false)}
           integration={props.integration}
           name={props.name}
           icon={props.icon}

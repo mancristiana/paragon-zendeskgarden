@@ -1,7 +1,5 @@
 import { CredentialStatus } from '@useparagon/connect';
-import { useMemo } from 'react';
-
-import { Button } from '@/components/ui/button';
+import { Button } from '@zendeskgarden/react-buttons';
 
 type ActionButtonProps = {
   status: CredentialStatus | undefined;
@@ -10,38 +8,26 @@ type ActionButtonProps = {
   onConnect: () => void;
 };
 
-export function ActionButton(props: ActionButtonProps) {
-  const text = useMemo(() => {
-    if (props.isInstalling) {
-      return 'Installing...';
-    }
-
-    if (props.status === CredentialStatus.VALID) {
-      return 'Disconnect';
-    }
-
-    if (props.status === CredentialStatus.INVALID) {
-      return 'Reconnect';
-    }
-
-    return 'Connect';
-  }, [props.status, props.isInstalling]);
-
-  const variant =
-    props.status === CredentialStatus.VALID ? 'destructive' : 'default';
-  const onClick =
-    props.status === CredentialStatus.VALID
-      ? props.onDisconnect
-      : props.onConnect;
-
+export function ActionButton({
+  isInstalling,
+  status,
+  onDisconnect,
+  onConnect,
+}: ActionButtonProps) {
   return (
     <Button
-      className="cursor-pointer"
-      variant={variant}
-      onClick={onClick}
-      disabled={props.isInstalling}
+      isPrimary
+      isDanger={status === CredentialStatus.VALID}
+      onClick={status === CredentialStatus.VALID ? onDisconnect : onConnect}
+      disabled={isInstalling}
     >
-      {text}
+      {isInstalling
+        ? 'Installing...'
+        : status === CredentialStatus.VALID
+          ? 'Disconnect'
+          : status === CredentialStatus.INVALID
+            ? 'Reconnect'
+            : 'Connect'}
     </Button>
   );
 }
